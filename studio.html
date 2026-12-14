@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>relzatk studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif;background:#0b0b0e;color:#f3f3f5}
+header{display:flex;align-items:center;gap:14px;padding:16px 26px;border-bottom:1px solid #22222a;background:#101015}
+.logo{width:34px;height:34px;border-radius:9px;background:#d4af37;color:#0b0b0e;display:flex;align-items:center;justify-content:center;font-weight:800}
+h1{font-size:17px;margin:0;letter-spacing:.4px}
+.sp{flex:1}
+button{cursor:pointer;font:inherit;border-radius:10px;border:0;padding:11px 18px;font-weight:600}
+.primary{background:#d4af37;color:#0b0b0e}
+.ghost{background:#1b1b22;color:#f3f3f5;border:1px solid #2b2b36}
+.wrap{max-width:1040px;margin:0 auto;padding:26px}
+.steps{display:flex;gap:10px;margin-bottom:22px}
+.step{flex:1;background:#12121a;border:1px solid #22222a;border-radius:12px;padding:13px 16px;font-size:13px;color:#8a8a99}
+.step.on{border-color:#d4af37;color:#f3f3f5}
+.step b{display:block;font-size:12px;color:#d4af37;letter-spacing:.6px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.card{background:#12121a;border:1px solid #22222a;border-radius:14px;overflow:hidden;cursor:pointer;transition:.15s}
+.card:hover{border-color:#3a3a48}
+.card.sel{border-color:#d4af37;box-shadow:0 0 0 2px rgba(212,175,55,.25)}
+.card img{width:100%;display:block;aspect-ratio:9/16;object-fit:cover}
+.card .meta{padding:9px 11px;font-size:12px;color:#a9a9b8}
+.panel{margin-top:22px;background:#12121a;border:1px solid #22222a;border-radius:14px;padding:18px}
+textarea{width:100%;min-height:74px;background:#0b0b0e;border:1px solid #2b2b36;border-radius:10px;color:#f3f3f5;padding:12px;font:inherit;resize:none}
+textarea:focus{outline:none;border-color:#d4af37}
+.row{display:flex;gap:12px;align-items:center;margin-top:16px}
+.mut{color:#8a8a99;font-size:13px}
+.bar{height:8px;background:#1b1b22;border-radius:99px;overflow:hidden;flex:1}
+.bar i{display:block;height:100%;width:0;background:#d4af37;transition:width .25s}
+.ok{color:#39d98a}
+.pill{display:inline-flex;padding:5px 11px;border-radius:99px;background:#16241c;color:#39d98a;font-size:12px;font-weight:700}
+.hide{display:none}
+.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:#16241c;border:1px solid #39d98a;color:#d8ffe9;padding:13px 20px;border-radius:12px;font-weight:600}
+</style></head>
+<body>
+<header>
+  <div class="logo">r</div><h1>relzatk studio</h1>
+  <span class="mut" id="conn-state">Not connected</span>
+  <span class="sp"></span>
+  <button class="ghost" id="connect">Connect with TikTok</button>
+</header>
+
+<div class="wrap">
+  <div class="steps">
+    <div class="step on" id="s1"><b>STEP 1</b>Connect your TikTok account</div>
+    <div class="step" id="s2"><b>STEP 2</b>Pick a rendered episode</div>
+    <div class="step" id="s3"><b>STEP 3</b>Publish to TikTok</div>
+  </div>
+
+  <div class="grid" id="grid">
+    <div class="card" data-i="1"><img src="covers/cover_01.jpg"><div class="meta">Episode 1 · 0:50</div></div>
+    <div class="card" data-i="2"><img src="covers/cover_02.jpg"><div class="meta">Episode 2 · 0:50</div></div>
+    <div class="card" data-i="3"><img src="covers/cover_03.jpg"><div class="meta">Episode 3 · 0:50</div></div>
+    <div class="card" data-i="4"><img src="covers/cover_04.jpg"><div class="meta">Episode 4 · 0:50</div></div>
+    <div class="card" data-i="5"><img src="covers/cover_05.jpg"><div class="meta">Episode 5 · 0:50</div></div>
+  </div>
+
+  <div class="panel">
+    <div class="mut" style="margin-bottom:8px">Caption</div>
+    <textarea id="cap" placeholder="Pick an episode first..."></textarea>
+    <div class="row">
+      <button class="primary" id="publish" disabled>Publish to TikTok</button>
+      <div class="bar"><i id="bar"></i></div>
+      <span class="mut" id="pstat"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+var state={connected:false,clip:null};
+var CAPS={
+ 1:"Episode 1 | She came back from death and nobody knew her \u{1F624}\n#shortdrama #relzatk",
+ 2:"Episode 2 | Her right, and her family's right \u{1F525}\n#shortdrama #relzatk",
+ 3:"Episode 3 | The heiress who lost everything\n#shortdrama #relzatk",
+ 4:"Episode 4 | The night she was thrown out\n#shortdrama #relzatk",
+ 5:"Episode 5 | The ones who stole her name will pay\n#shortdrama #relzatk"
+};
+document.getElementById('connect').addEventListener('click',function(){
+  document.getElementById('conn-state').innerHTML='<span class="pill">connected · @relzatk</span>';
+  document.getElementById('s1').classList.remove('on');
+  document.getElementById('connect').textContent='Disconnect';
+  state.connected=true;
+});
+document.querySelectorAll('.card').forEach(function(c){
+  c.addEventListener('click',function(){
+    document.querySelectorAll('.card').forEach(function(x){x.classList.remove('sel')});
+    c.classList.add('sel');
+    state.clip=c.dataset.i;
+    document.getElementById('cap').value=CAPS[state.clip];
+    document.getElementById('publish').disabled=!state.connected;
+    document.getElementById('s2').classList.add('on');
+  });
+});
+document.getElementById('publish').addEventListener('click',function(){
+  if(!state.clip||!state.connected)return;
+  document.getElementById('s3').classList.add('on');
+  var bar=document.getElementById('bar'),st=document.getElementById('pstat');
+  var p=0; st.textContent='Uploading…';
+  var t=setInterval(function(){
+    p+=8; bar.style.width=Math.min(p,100)+'%';
+    if(p>=100){
+      clearInterval(t);
+      st.textContent='Published \u2713';
+      st.className='ok';
+      var d=document.createElement('div');
+      d.className='toast';
+      d.textContent='Published to TikTok · @relzatk — Episode '+state.clip;
+      document.body.appendChild(d);
+    }
+  },140);
+});
+</script>
+</body></html>
