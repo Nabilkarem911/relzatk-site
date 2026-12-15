@@ -97,7 +97,7 @@ document.getElementById('connect').addEventListener('click', function(){
   log("← authorization code received");
   var body = new URLSearchParams({client_key:CLIENT_KEY, client_secret:CLIENT_SECRET, code:code,
       grant_type:'authorization_code', redirect_uri:REDIRECT_URI});
-  fetch("https://open.tiktokapis.com/v2/oauth/token/", {method:"POST",
+  fetch("/ttapi/v2/oauth/token/", {method:"POST",
         headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:body})
     .then(function(r){ return r.json(); })
     .then(function(d){
@@ -135,14 +135,14 @@ document.getElementById('publish').addEventListener('click', function(){
   fetch("clip1.mp4").then(function(r){ return r.blob(); }).then(function(blob){
     var size = blob.size;
     log("POST /v2/post/publish/inbox/video/init/  (video_size=" + size + ")");
-    return fetch("https://open.tiktokapis.com/v2/post/publish/inbox/video/init/", {
+    return fetch("/ttapi/v2/post/publish/inbox/video/init/", {
       method:"POST",
       headers:{"Authorization":"Bearer " + state.token, "Content-Type":"application/json; charset=UTF-8"},
       body: JSON.stringify({source_info:{source:"FILE_UPLOAD", video_size:size, chunk_size:size, total_chunk_count:1}})
     }).then(function(r){ return r.json(); }).then(function(d){
       if(!d.data){ log("init error: " + JSON.stringify(d)); throw new Error(JSON.stringify(d)); }
       log("✓ publish_id = " + d.data.publish_id);
-      var up = d.data.upload_url, pid = d.data.publish_id;
+      var up = d.data.upload_url.replace("https://open-upload-sg.tiktokapis.com", "/ttupload"), pid = d.data.publish_id;
       log("PUT video bytes → " + up.slice(0, 48) + "…");
       return fetch(up, {method:"PUT",
         headers:{"Content-Type":"video/mp4", "Content-Range":"bytes 0-" + (size-1) + "/" + size},
@@ -154,7 +154,7 @@ document.getElementById('publish').addEventListener('click', function(){
     });
   }).then(function(pid){
     return new Promise(function(res){ setTimeout(function(){ res(pid); }, 2500); }).then(function(){
-      return fetch("https://open.tiktokapis.com/v2/post/publish/status/fetch/", {
+      return fetch("/ttapi/v2/post/publish/status/fetch/", {
         method:"POST",
         headers:{"Authorization":"Bearer " + state.token, "Content-Type":"application/json; charset=UTF-8"},
         body: JSON.stringify({publish_id: pid})
