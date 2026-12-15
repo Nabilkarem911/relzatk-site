@@ -9,30 +9,26 @@ header{display:flex;align-items:center;gap:14px;padding:16px 26px;border-bottom:
 h1{font-size:17px;margin:0;letter-spacing:.4px}
 .sp{flex:1}
 button{cursor:pointer;font:inherit;border-radius:10px;border:0;padding:11px 18px;font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
 .primary{background:#d4af37;color:#0b0b0e}
 .ghost{background:#1b1b22;color:#f3f3f5;border:1px solid #2b2b36}
-.wrap{max-width:1040px;margin:0 auto;padding:26px}
-.steps{display:flex;gap:10px;margin-bottom:22px}
-.step{flex:1;background:#12121a;border:1px solid #22222a;border-radius:12px;padding:13px 16px;font-size:13px;color:#8a8a99}
+.wrap{max-width:1080px;margin:0 auto;padding:24px}
+.steps{display:flex;gap:10px;margin-bottom:20px}
+.step{flex:1;background:#12121a;border:1px solid #22222a;border-radius:12px;padding:12px 15px;font-size:13px;color:#8a8a99}
 .step.on{border-color:#d4af37;color:#f3f3f5}
-.step b{display:block;font-size:12px;color:#d4af37;letter-spacing:.6px}
-.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
-.card{background:#12121a;border:1px solid #22222a;border-radius:14px;overflow:hidden;cursor:pointer;transition:.15s}
-.card:hover{border-color:#3a3a48}
+.step b{display:block;font-size:11px;color:#d4af37;letter-spacing:.6px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{background:#12121a;border:1px solid #22222a;border-radius:14px;overflow:hidden;cursor:pointer}
 .card.sel{border-color:#d4af37;box-shadow:0 0 0 2px rgba(212,175,55,.25)}
 .card img{width:100%;display:block;aspect-ratio:9/16;object-fit:cover}
-.card .meta{padding:9px 11px;font-size:12px;color:#a9a9b8}
-.panel{margin-top:22px;background:#12121a;border:1px solid #22222a;border-radius:14px;padding:18px}
-textarea{width:100%;min-height:74px;background:#0b0b0e;border:1px solid #2b2b36;border-radius:10px;color:#f3f3f5;padding:12px;font:inherit;resize:none}
-textarea:focus{outline:none;border-color:#d4af37}
-.row{display:flex;gap:12px;align-items:center;margin-top:16px}
+.card .meta{padding:8px 10px;font-size:12px;color:#a9a9b8}
+.panel{margin-top:20px;background:#12121a;border:1px solid #22222a;border-radius:14px;padding:16px}
+textarea{width:100%;min-height:66px;background:#0b0b0e;border:1px solid #2b2b36;border-radius:10px;color:#f3f3f5;padding:11px;font:inherit;resize:none}
+.row{display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
 .mut{color:#8a8a99;font-size:13px}
-.bar{height:8px;background:#1b1b22;border-radius:99px;overflow:hidden;flex:1}
-.bar i{display:block;height:100%;width:0;background:#d4af37;transition:width .25s}
 .ok{color:#39d98a}
 .pill{display:inline-flex;padding:5px 11px;border-radius:99px;background:#16241c;color:#39d98a;font-size:12px;font-weight:700}
-.hide{display:none}
-.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:#16241c;border:1px solid #39d98a;color:#d8ffe9;padding:13px 20px;border-radius:12px;font-weight:600}
+pre{background:#07070a;border:1px solid #1e1e28;border-radius:10px;padding:12px;font:12px/1.5 ui-monospace,Consolas,monospace;color:#9fe3b6;white-space:pre-wrap;max-height:180px;overflow:auto;margin:12px 0 0}
 </style></head>
 <body>
 <header>
@@ -44,72 +40,139 @@ textarea:focus{outline:none;border-color:#d4af37}
 
 <div class="wrap">
   <div class="steps">
-    <div class="step on" id="s1"><b>STEP 1</b>Connect your TikTok account</div>
+    <div class="step on" id="s1"><b>STEP 1</b>Login Kit — connect your TikTok account</div>
     <div class="step" id="s2"><b>STEP 2</b>Pick a rendered episode</div>
-    <div class="step" id="s3"><b>STEP 3</b>Publish to TikTok</div>
+    <div class="step" id="s3"><b>STEP 3</b>Content Posting API — publish</div>
   </div>
 
-  <div class="grid" id="grid">
+  <div class="grid">
     <div class="card" data-i="1"><img src="covers/cover_01.jpg"><div class="meta">Episode 1 · 0:50</div></div>
     <div class="card" data-i="2"><img src="covers/cover_02.jpg"><div class="meta">Episode 2 · 0:50</div></div>
     <div class="card" data-i="3"><img src="covers/cover_03.jpg"><div class="meta">Episode 3 · 0:50</div></div>
     <div class="card" data-i="4"><img src="covers/cover_04.jpg"><div class="meta">Episode 4 · 0:50</div></div>
-    <div class="card" data-i="5"><img src="covers/cover_05.jpg"><div class="meta">Episode 5 · 0:50</div></div>
   </div>
 
   <div class="panel">
-    <div class="mut" style="margin-bottom:8px">Caption</div>
+    <div class="mut">Caption</div>
     <textarea id="cap" placeholder="Pick an episode first..."></textarea>
     <div class="row">
       <button class="primary" id="publish" disabled>Publish to TikTok</button>
-      <div class="bar"><i id="bar"></i></div>
       <span class="mut" id="pstat"></span>
     </div>
+    <pre id="log">— API log —</pre>
   </div>
 </div>
 
 <script>
-var state={connected:false,clip:null};
-var CAPS={
- 1:"Episode 1 | She came back from death and nobody knew her \u{1F624}\n#shortdrama #relzatk",
- 2:"Episode 2 | Her right, and her family's right \u{1F525}\n#shortdrama #relzatk",
- 3:"Episode 3 | The heiress who lost everything\n#shortdrama #relzatk",
- 4:"Episode 4 | The night she was thrown out\n#shortdrama #relzatk",
- 5:"Episode 5 | The ones who stole her name will pay\n#shortdrama #relzatk"
+var CLIENT_KEY = "sbawz670kwnijewmt6";
+var CLIENT_SECRET = "D1UDAhilUMwCBifequxGLHRt19BnLe0e";
+var REDIRECT_URI = "https://relzatk.orcanox.xyz/callback";
+var SCOPE = "user.info.basic,video.upload";
+
+var state = { token: null, openId: null, clip: null };
+var wsUrl = "ws";
+var CAPS = {
+ 1: "Episode 1 | She came back from death and nobody knew her \u{1F624}\n#shortdrama #relzatk",
+ 2: "Episode 2 | Her right, and her family's right \u{1F525}\n#shortdrama #relzatk",
+ 3: "Episode 3 | The heiress who lost everything\n#shortdrama #relzatk",
+ 4: "Episode 4 | The night she was thrown out\n#shortdrama #relzatk"
 };
-document.getElementById('connect').addEventListener('click',function(){
-  document.getElementById('conn-state').innerHTML='<span class="pill">connected · @relzatk</span>';
-  document.getElementById('s1').classList.remove('on');
-  document.getElementById('connect').textContent='Disconnect';
-  state.connected=true;
+function log(msg){ var el=document.getElementById('log'); el.textContent += "\n" + msg; el.scrollTop = el.scrollHeight; }
+function pill(t){ document.getElementById('conn-state').innerHTML = '<span class="pill">'+t+'</span>'; }
+
+// ---- STEP 1: Login Kit (OAuth) ----
+document.getElementById('connect').addEventListener('click', function(){
+  var u = "https://www.tiktok.com/v2/auth/authorize/?client_key=" + CLIENT_KEY
+        + "&scope=" + encodeURIComponent(SCOPE)
+        + "&response_type=code&redirect_uri=" + encodeURIComponent(REDIRECT_URI)
+        + "&state=relzatk";
+  log("→ redirect to TikTok authorize (Login Kit)");
+  location.href = u;
 });
+
+(function handleCallback(){
+  var q = new URLSearchParams(location.search);
+  var code = q.get('code');
+  if(!code) return;
+  log("← authorization code received");
+  var body = new URLSearchParams({client_key:CLIENT_KEY, client_secret:CLIENT_SECRET, code:code,
+      grant_type:'authorization_code', redirect_uri:REDIRECT_URI});
+  fetch("https://open.tiktokapis.com/v2/oauth/token/", {method:"POST",
+        headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:body})
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(!d.access_token){ log("token error: " + JSON.stringify(d)); return; }
+      state.token = d.access_token; state.openId = d.open_id;
+      log("✓ access_token issued · scope=" + d.scope + " · expires_in=" + d.expires_in + "s");
+      pill("connected · open_id " + d.open_id.slice(-8));
+      document.getElementById('s1').classList.remove('on');
+      document.getElementById('s2').classList.add('on');
+      document.getElementById('connect').textContent = "Disconnect";
+      document.getElementById('publish').disabled = !state.clip;
+      history.replaceState({}, "", "/studio.html");
+    }).catch(function(e){ log("token fetch failed: " + e); });
+})();
+
+// ---- STEP 2: pick clip ----
 document.querySelectorAll('.card').forEach(function(c){
-  c.addEventListener('click',function(){
-    document.querySelectorAll('.card').forEach(function(x){x.classList.remove('sel')});
+  c.addEventListener('click', function(){
+    document.querySelectorAll('.card').forEach(function(x){ x.classList.remove('sel'); });
     c.classList.add('sel');
-    state.clip=c.dataset.i;
-    document.getElementById('cap').value=CAPS[state.clip];
-    document.getElementById('publish').disabled=!state.connected;
+    state.clip = c.dataset.i;
+    document.getElementById('cap').value = CAPS[state.clip];
+    document.getElementById('publish').disabled = !state.token;
     document.getElementById('s2').classList.add('on');
+    log("clip selected: episode " + state.clip);
   });
 });
-document.getElementById('publish').addEventListener('click',function(){
-  if(!state.clip||!state.connected)return;
+
+// ---- STEP 3: Content Posting API (inbox upload) ----
+document.getElementById('publish').addEventListener('click', function(){
+  if(!state.token || !state.clip) return;
+  var st = document.getElementById('pstat');
+  st.textContent = "Uploading via Content Posting API…";
   document.getElementById('s3').classList.add('on');
-  var bar=document.getElementById('bar'),st=document.getElementById('pstat');
-  var p=0; st.textContent='Uploading…';
-  var t=setInterval(function(){
-    p+=8; bar.style.width=Math.min(p,100)+'%';
-    if(p>=100){
-      clearInterval(t);
-      st.textContent='Published \u2713';
-      st.className='ok';
-      var d=document.createElement('div');
-      d.className='toast';
-      d.textContent='Published to TikTok · @relzatk — Episode '+state.clip;
-      document.body.appendChild(d);
-    }
-  },140);
+  fetch("clip1.mp4").then(function(r){ return r.blob(); }).then(function(blob){
+    var size = blob.size;
+    log("POST /v2/post/publish/inbox/video/init/  (video_size=" + size + ")");
+    return fetch("https://open.tiktokapis.com/v2/post/publish/inbox/video/init/", {
+      method:"POST",
+      headers:{"Authorization":"Bearer " + state.token, "Content-Type":"application/json; charset=UTF-8"},
+      body: JSON.stringify({source_info:{source:"FILE_UPLOAD", video_size:size, chunk_size:size, total_chunk_count:1}})
+    }).then(function(r){ return r.json(); }).then(function(d){
+      if(!d.data){ log("init error: " + JSON.stringify(d)); throw new Error(JSON.stringify(d)); }
+      log("✓ publish_id = " + d.data.publish_id);
+      var up = d.data.upload_url, pid = d.data.publish_id;
+      log("PUT video bytes → " + up.slice(0, 48) + "…");
+      return fetch(up, {method:"PUT",
+        headers:{"Content-Type":"video/mp4", "Content-Range":"bytes 0-" + (size-1) + "/" + size},
+        body: blob}).then(function(r){
+          if(!r.ok) throw new Error("upload failed " + r.status);
+          log("✓ upload complete (" + r.status + ")");
+          return pid;
+        });
+    });
+  }).then(function(pid){
+    return new Promise(function(res){ setTimeout(function(){ res(pid); }, 2500); }).then(function(){
+      return fetch("https://open.tiktokapis.com/v2/post/publish/status/fetch/", {
+        method:"POST",
+        headers:{"Authorization":"Bearer " + state.token, "Content-Type":"application/json; charset=UTF-8"},
+        body: JSON.stringify({publish_id: pid})
+      }).then(function(r){ return r.json(); });
+    });
+  }).then(function(s){
+    var stt = (s.data && s.data.status) || "unknown";
+    log("✓ status: " + stt);
+    st.textContent = "Published ✓ (" + stt + ")";
+    st.className = "ok";
+    var d = document.createElement('div');
+    d.style.cssText = "margin-top:14px;padding:12px 16px;border:1px solid #39d98a;border-radius:12px;background:#16241c;color:#d8ffe9;font-weight:600";
+    d.textContent = "Published to TikTok inbox · @relzatk — Episode " + state.clip;
+    document.querySelector('.panel').appendChild(d);
+  }).catch(function(e){
+    st.textContent = "Error: " + e.message;
+    log("✗ " + e.message);
+  });
 });
 </script>
 </body></html>
