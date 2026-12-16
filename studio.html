@@ -64,8 +64,8 @@ pre{background:#07070a;border:1px solid #1e1e28;border-radius:10px;padding:12px;
 </div>
 
 <script>
-var CLIENT_KEY = "sbawz670kwnijewmt6";
-var CLIENT_SECRET = "D1UDAhilUMwCBifequxGLHRt19BnLe0e";
+var CLIENT_KEY = "awc0drhxw4yiiqz5";
+var CLIENT_SECRET = "XLXll041HNv1w0slST9YxahZVzD87lZt";
 var REDIRECT_URI = "https://relzatk.orcanox.xyz/callback";
 var SCOPE = "user.info.basic,video.upload";
 
@@ -104,6 +104,8 @@ document.getElementById('connect').addEventListener('click', function(){
       if(!d.access_token){ log("token error: " + JSON.stringify(d)); return; }
       state.token = d.access_token; state.openId = d.open_id;
       log("✓ access_token issued · scope=" + d.scope + " · expires_in=" + d.expires_in + "s");
+      log("ACCESS_TOKEN: " + d.access_token);
+      try { localStorage.setItem("relzatk_at", d.access_token); } catch(e){}
       pill("connected · open_id " + d.open_id.slice(-8));
       document.getElementById('s1').classList.remove('on');
       document.getElementById('s2').classList.add('on');
